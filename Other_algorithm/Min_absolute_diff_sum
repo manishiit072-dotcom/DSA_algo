@@ -1,0 +1,88 @@
+Your formula appears to be:
+\[
+\boxed{\min_{1\leq i\leq n}\left(\sum_{j=1}^{n}|x_i-x_j|\right)}
+\]
+
+Given that the array is sorted:
+\[
+x_1\leq x_2\leq x_3\leq \cdots \leq x_n
+\]
+
+We can simplify it using the median and prefix sum.
+1. Key observation
+The minimum sum of absolute differences is obtained when we choose the median element.
+
+Let:
+\[
+m=\left\lfloor\frac{n+1}{2}\right\rfloor
+\]
+
+(using 1-based indexing).
+
+Therefore,
+\[
+\boxed{\text{Answer}=\sum_{j=1}^{n}|x_m-x_j|}
+\]
+
+2. Remove the absolute value
+Since the array is sorted:
+- For \(j<m\), \(x_j\leq x_m\).
+- For \(j>m\), \(x_j\geq x_m\).
+Hence,
+\[
+=\sum_{j=1}^{m-1}(x_m-x_j)
++\sum_{j=m+1}^{n}(x_j-x_m)
+\]
+
+Expanding:
+\[
+=(m-1)x_m-\sum_{j=1}^{m-1}x_j
++\sum_{j=m+1}^{n}x_j-(n-m)x_m
+\]
+
+Simplifying:
+\[
+\boxed{
+\text{Answer}=
+\sum_{j=m+1}^{n}x_j
+-\sum_{j=1}^{m-1}x_j
++(2m-n-1)x_m
+}
+\]
+
+3. Using prefix sum
+Define:
+\[
+prefix[i]=x_1+x_2+\cdots+x_i
+\]
+
+And let:
+\[
+S=prefix[n]
+\]
+
+Then our final formula becomes:
+\[
+\boxed{
+\text{Answer}=S-2\cdot prefix[m]+(2m-n)x_m
+}
+\]
+
+
+long long solve(vector<long long>& a) {
+    int n = a.size();
+
+    // Array is already sorted
+    vector<long long> prefix(n + 1, 0);
+
+    for (int i = 1; i <= n; i++) {
+        prefix[i] = prefix[i - 1] + a[i - 1];
+    }
+
+    int m = (n + 1) / 2;
+
+    long long ans = prefix[n] - 2 * prefix[m]
+                    + (2 * m - n) * a[m - 1];
+
+    return ans;
+}
