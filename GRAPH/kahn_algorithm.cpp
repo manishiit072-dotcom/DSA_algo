@@ -1,3 +1,4 @@
+# Kahn's Algorithm is used to find the Topological Sorting of a Directed Acyclic Graph (DAG) using BFS (Breadth-First Search).
 class Solution {
   public:
     vector<int> topoSort(int V, vector<vector<int>>& edges) {
