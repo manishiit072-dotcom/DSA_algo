@@ -1,77 +1,90 @@
+/*
+  (≧◡≦)
+   /|\
+    |
+*/
 
-class Solution {
-public:
+#include<bits/stdc++.h>
+using namespace std;
+int timer=0;
+int scc=0;
+vector<int> tin,low,instack;
+stack<int> st;
+void dfs(int node,vector<vector<int>>& adj,vector<int>& visit,vector<int>& nodeTokingdom)
+{
+   visit[node]=1;
+   tin[node]=low[node]=timer++;
+   st.push(node);
+   instack[node]=1;
 
-    vector<int> tin, low, inStack;
-    stack<int> st;
+   for(int neighbour:adj[node])
+   {
+     if(!visit[neighbour])
+     {
+        dfs(neighbour,adj,visit,nodeTokingdom);
+        low[node]=min(low[node],low[neighbour]);
+     }
+     else if(instack[neighbour])
+     {
+        low[node]=min(low[node],tin[neighbour]);
+     }
+   }
 
-    int timer = 0;
-    int scc = 0;
-
-    void dfs(int node, vector<vector<int>>& adj) {
-
-        // Step 1: Assign discovery time
-        tin[node] = low[node] = timer++;
-
-        // Step 2: Push node into stack
-        st.push(node);
-        inStack[node] = 1;
-
-        for(int neighbour : adj[node]) {
-
-            // Case 1: Unvisited neighbor
-            if(tin[neighbour] == -1) {
-
-                dfs(neighbour, adj);
-
-                low[node] = min(low[node], low[neighbour]);
-            }
-
-            // Case 2: Already visited and in stack
-            else if(inStack[neighbour]) {
-
-                low[node] = min(low[node], tin[neighbour]);
-            }
+   if(low[node]==tin[node])
+   {
+     scc++;
+     while(1)
+     {
+        int topnode=st.top();
+        st.pop();
+        instack[topnode]=0;
+        nodeTokingdom[topnode]=scc;
+        if(topnode==node)
+        {
+            break;
         }
+     }
+   }
+    
+}
+int main() {
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    cout.tie(0);
 
-        // Step 3: Check if node is SCC root
-        if(low[node] == tin[node]) {
+    int n,m;
+    cin>>n>>m;
+    vector<vector<int>> adj(n);
+    for(int i=0;i<m;i++){
+        int a,b;
+        cin>>a>>b;
+        adj[a-1].push_back(b-1);
 
-            scc++;
+    }
 
-            while(true) {
-
-                int x = st.top();
-                st.pop();
-
-                inStack[x] = 0;
-
-                if(x == node) {
-                    break;
-                }
-            }
+    tin.assign(n,0);
+    low.assign(n,0);
+    instack.assign(n,0);
+    vector<int> visit(n,0);
+    vector<int> nodeTokingdom(n);
+    for(int i=0;i<n;i++)
+    {
+        if(!visit[i])
+        {
+            dfs(i,adj,visit,nodeTokingdom);
         }
     }
 
-    int tarjans(int V, vector<vector<int>>& adj) {
-
-        // Initialization
-        tin.assign(V, -1);
-        low.assign(V, -1);
-        inStack.assign(V, 0);
-
-        timer = 0;
-        scc = 0;
-
-        // Start DFS for every unvisited vertex
-        for(int i = 0; i < V; i++) {
-
-            if(tin[i] == -1) {
-                dfs(i, adj);
-            }
-        }
-
-        return scc;
+    cout<<scc<<"\n";
+    for(int i=0;i<n;i++)
+    {
+        cout<<nodeTokingdom[i]<<" ";
     }
-};
+
+    return 0;
+
+    
+
+
+}
 
