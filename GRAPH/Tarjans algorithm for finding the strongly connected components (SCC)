@@ -1,73 +1,77 @@
 
-#include <bits/stdc++.h>
-using namespace std;
-
 class Solution {
 public:
+
+    vector<int> tin, low, inStack;
+    stack<int> st;
 
     int timer = 0;
     int scc = 0;
 
-    void dfs(int node, vector<vector<int>>& adj,
-             vector<int>& disc, vector<int>& low,
-             vector<int>& inStack, stack<int>& st) {
+    void dfs(int node, vector<vector<int>>& adj) {
 
-        disc[node] = low[node] = timer++;
+        // Step 1: Assign discovery time
+        tin[node] = low[node] = timer++;
 
+        // Step 2: Push node into stack
         st.push(node);
         inStack[node] = 1;
 
-        for (int v : adj[node]) {
+        for(int neighbour : adj[node]) {
 
-            if (disc[v] == -1) {
+            // Case 1: Unvisited neighbor
+            if(tin[neighbour] == -1) {
 
-                dfs(v, adj, disc, low, inStack, st);
+                dfs(neighbour, adj);
 
-                low[node] = min(low[node], low[v]);
+                low[node] = min(low[node], low[neighbour]);
             }
-            else if (inStack[v]) {
 
-                low[node] = min(low[node], disc[v]);
+            // Case 2: Already visited and in stack
+            else if(inStack[neighbour]) {
+
+                low[node] = min(low[node], tin[neighbour]);
             }
         }
 
-        // Found an SCC root
-        if (low[node] == disc[node]) {
+        // Step 3: Check if node is SCC root
+        if(low[node] == tin[node]) {
 
             scc++;
 
-            while (true) {
+            while(true) {
 
-                int v = st.top();
+                int x = st.top();
                 st.pop();
 
-                inStack[v] = 0;
+                inStack[x] = 0;
 
-                if (v == node)
+                if(x == node) {
                     break;
+                }
             }
         }
     }
 
     int tarjans(int V, vector<vector<int>>& adj) {
 
-        vector<int> disc(V, -1);
-        vector<int> low(V, -1);
-        vector<int> inStack(V, 0);
-
-        stack<int> st;
+        // Initialization
+        tin.assign(V, -1);
+        low.assign(V, -1);
+        inStack.assign(V, 0);
 
         timer = 0;
         scc = 0;
 
-        for (int i = 0; i < V; i++) {
+        // Start DFS for every unvisited vertex
+        for(int i = 0; i < V; i++) {
 
-            if (disc[i] == -1) {
-
-                dfs(i, adj, disc, low, inStack, st);
+            if(tin[i] == -1) {
+                dfs(i, adj);
             }
         }
 
         return scc;
     }
 };
+
